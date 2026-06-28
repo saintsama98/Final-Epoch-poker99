@@ -1,12 +1,10 @@
 # Final Epoch
 
-Crypto (major stables support) multi-genre poker platform.
+Crypto (with major stables support) + multi-genre poker platform.
 
-Final Epoch is an online poker platform where you play with crypto. You deposit major
-stablecoins, receive chips, play across multiple poker formats, and withdraw back to your
-wallet — all provably fair.
+Final Epoch is an online poker platform where you play with crypto deposits only. Final Epoch is natively developed for crypto degens and poker enthusiasts and to nullify the fiat compliance and exchange issues for users. Epoch players deposit stablecoins, receive whitelisted chips denominations, play across multiple poker formats & leagues, withdraw back to thier wallet — all provably fair and trusted through mainnet deployments and transparent Epoch official Docs.
 
-## The game
+## About | Epoch Gameplay
 
 - Multiple variants. Texas Hold'em and Omaha (Pot-Limit) today, with more formats planned, so
   one platform covers the genres players actually want.
@@ -23,7 +21,7 @@ wallet — all provably fair.
   client only ever receives what you are allowed to see, so opponents' cards are never sent to
   your device before showdown.
 
-## Cashier and custody
+## Game Protocol Layer Roles | Cashier and Custody
 
 Chips are claims on the stablecoins you deposit. Deposits and withdrawals are the only on-chain
 actions: a single payment contract holds deposited funds, and each withdrawal is authorized by a
@@ -47,15 +45,7 @@ infra/       local infrastructure
 scripts/     local development and deployment helpers
 ```
 
-## Running locally
-
-```
-npm install
-npm run stack      # starts a local chain plus the backend services
-```
-
-`npm test` runs the fast checks. `RUNBOOK.md` walks through the full deposit-play-withdraw loop
-locally with a wallet.
+## Under development, no simulations or beta yet available for users.
 
 ## Status
 
