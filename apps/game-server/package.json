@@ -1,0 +1,27 @@
+{
+  "name": "@pixelpoker/game-server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Authoritative realtime poker server (Colyseus room-per-table). Ports the client's MockGameServer engine behind the same ServerEvent/ClientIntent contract.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./catalog": "./src/engine/tableScripts.ts"
+  },
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "build": "tsc -b"
+  },
+  "dependencies": {
+    "@colyseus/core": "^0.16.0",
+    "@colyseus/ws-transport": "^0.16.0",
+    "@pixelpoker/contract": "*",
+    "@pixelpoker/ledger": "*",
+    "colyseus": "^0.16.0"
+  },
+  "devDependencies": {
+    "colyseus.js": "^0.16.22",
+    "tsx": "^4.19.0"
+  }
+}

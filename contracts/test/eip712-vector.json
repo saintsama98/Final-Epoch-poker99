@@ -1,0 +1,19 @@
+{
+  "_comment": "Cross-language EIP-712 test vector. Produced by services/withdrawal-signer (viem signTypedData) against the FROZEN PixelPokerVault domain. The Foundry test Eip712Vector.t.sol reconstructs the digest from these fields and asserts ECDSA.recover == signerAddress. Proves the backend signer and the on-chain verifier agree byte-for-byte.",
+  "signerPrivateKey": "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80",
+  "signerAddress": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+  "domain": {
+    "name": "PixelPokerVault",
+    "version": "1",
+    "chainId": 80002,
+    "verifyingContract": "0x1111111111111111111111111111111111111111"
+  },
+  "voucher": {
+    "user": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+    "token": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+    "amount": "1000000",
+    "nonce": "1",
+    "expiry": "2000000000"
+  },
+  "signature": "0xdab16f0ee8289e1d148dc6971ab40b126ec5c7ba8972aec0b2cb623190d2742c168638d841302dfdf0a13867ee7d7be610abf3bb5e40ab7d3f88388b97adffb81c"
+}

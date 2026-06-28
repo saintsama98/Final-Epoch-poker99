@@ -1,0 +1,18 @@
+[profile.default]
+src = "src"
+out = "out"
+libs = ["lib"]
+solc = "0.8.24"
+optimizer = true
+optimizer_runs = 200
+remappings = [
+    "@openzeppelin/=lib/openzeppelin-contracts/",
+]
+# Allow tests to read the shared cross-language EIP-712 vector (test/eip712-vector.json).
+fs_permissions = [{ access = "read", path = "./test" }]
+
+# Polygon endpoints — set POLYGON_AMOY_RPC / POLYGON_RPC in your env, then:
+#   forge script script/Deploy.s.sol --rpc-url $POLYGON_AMOY_RPC --broadcast
+[rpc_endpoints]
+amoy = "${POLYGON_AMOY_RPC}"
+polygon = "${POLYGON_RPC}"

@@ -1,0 +1,27 @@
+# Local dev infra for the off-chain backend. `docker compose up -d` from infra/.
+# (plan.md §7) Redis = Colyseus presence + event fan-out; Postgres = relational/projections;
+# TigerBeetle = the chip ledger (pin a recent version — Jepsen Strong-Serializable @ 0.16.30).
+services:
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+    volumes: ["./data/redis:/data"]
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: poker
+      POSTGRES_PASSWORD: poker
+      POSTGRES_DB: poker
+    ports: ["5432:5432"]
+    volumes: ["./data/postgres:/var/lib/postgresql/data"]
+
+  # TigerBeetle needs a one-time format step before first run:
+  #   docker run --rm -v $PWD/data/tb:/data ghcr.io/tigerbeetle/tigerbeetle \
+  #     format --cluster=0 --replica=0 --replica-count=1 /data/0_0.tigerbeetle
+  tigerbeetle:
+    image: ghcr.io/tigerbeetle/tigerbeetle:0.16.30
+    command: start --addresses=0.0.0.0:3000 /data/0_0.tigerbeetle
+    ports: ["3000:3000"]
+    volumes: ["./data/tb:/data"]
+    cap_add: ["IPC_LOCK"]

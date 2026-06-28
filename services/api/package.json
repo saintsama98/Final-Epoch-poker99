@@ -1,0 +1,10 @@
+{
+  "name": "@pixelpoker/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "REST surface: lobby/tournament catalog, cashier (deposit intents, withdrawal requests), profile, KYC callbacks, hand-history. Gates real-money entry server-side.",
+  "scripts": { "dev": "tsx watch src/index.ts", "start": "tsx src/index.ts", "build": "tsc -b" },
+  "dependencies": { "@pixelpoker/contract": "*", "@pixelpoker/chain-interface": "*", "@pixelpoker/ledger": "*", "@pixelpoker/game-server": "*", "@pixelpoker/withdrawal-signer": "*" },
+  "devDependencies": { "tsx": "^4.19.0" }
+}

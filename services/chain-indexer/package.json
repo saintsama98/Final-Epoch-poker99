@@ -1,0 +1,10 @@
+{
+  "name": "@pixelpoker/chain-indexer",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Reads PaymentVault Deposit/Withdraw events (Alchemy Address Activity webhook) at Polygon milestone finality; credits/reverses chips in the ledger. Idempotency = (txHash, logIndex).",
+  "scripts": { "dev": "tsx watch src/index.ts", "start": "tsx src/index.ts", "build": "tsc --noEmit" },
+  "dependencies": { "@pixelpoker/contract": "*", "@pixelpoker/chain-interface": "*", "@pixelpoker/ledger": "*", "viem": "^2.21.0" },
+  "devDependencies": { "tsx": "^4.19.0" }
+}

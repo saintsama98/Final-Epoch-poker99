@@ -1,0 +1,12 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+contracts/lib/
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+infra/data/
+.env.local

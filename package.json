@@ -1,0 +1,32 @@
+{
+  "name": "pixel-poker-platform",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Off-chain backend for the Pixel Poker client. Only on-chain surface = the stablecoin payment hook in contracts/ (built in parallel).",
+  "workspaces": [
+    "packages/*",
+    "apps/*",
+    "services/*"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "game-server": "npm run dev --workspace apps/game-server",
+    "api": "npm run dev --workspace services/api",
+    "test:engine": "tsx apps/game-server/test/engine-headless.ts",
+    "test:integration": "bash scripts/smoke.sh",
+    "test:money": "bash scripts/e2e-money-loop.sh",
+    "test:contracts": "cd contracts && forge test",
+    "ledger": "npm run dev --workspace services/ledger",
+    "indexer": "npm run dev --workspace services/chain-indexer",
+    "devnet": "bash scripts/devnet.sh",
+    "stack": "bash scripts/dev-stack.sh",
+    "test": "npm run typecheck && npm run test:engine && npm run test:contracts"
+  },
+  "devDependencies": {
+    "typescript": "~5.6.3",
+    "@types/node": "^22.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
