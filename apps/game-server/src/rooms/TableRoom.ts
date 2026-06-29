@@ -1,4 +1,5 @@
 import { Room, type Client } from '@colyseus/core';
+import { recordHand } from '@pixelpoker/db';
 import type { ClientIntent, ServerEvent } from '@pixelpoker/contract';
 import { chipsToUnits } from '@pixelpoker/ledger';
 import { TableEngine, type EngineSinks } from '../engine/TableEngine.js';
@@ -195,6 +196,18 @@ export class TableRoom extends Room {
         tableId: this.cfg.id,
         units: chipsToUnits(event.amount),
         ref: `rake:${this.cfg.id}:${Date.now()}:${Math.random()}`,
+      });
+    }
+    if (event.type === 'HAND_RESULT' && process.env.DATABASE_URL) {
+      void recordHand({
+        handId: event.result.handId,
+        tableId: this.cfg.id,
+        handNumber: event.result.handNumber,
+        result: event.result,
+        serverSeed: event.result.serverSeed ?? null,
+      }).catch((err) => {
+        // eslint-disable-next-line no-console
+        console.error('[TableRoom] hand history write failed', err);
       });
     }
     this.broadcast('event', event);

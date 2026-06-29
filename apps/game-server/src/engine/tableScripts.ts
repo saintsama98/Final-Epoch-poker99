@@ -274,6 +274,17 @@ export const TOURNAMENT_CATALOG: TableConfig[] = [
   },
 ];
 
+let catalogOverride: TableConfig[] | null = null;
+
+/** Load lobby tables from Postgres (beta stack). Falls back to baked-in catalog. */
+export function setCatalogCache(tables: TableConfig[]): void {
+  catalogOverride = tables;
+}
+
+export function getAllTables(): TableConfig[] {
+  return catalogOverride ?? [...TABLE_CATALOG, ...TOURNAMENT_CATALOG];
+}
+
 export function findTableConfig(id: string): TableConfig | undefined {
-  return [...TABLE_CATALOG, ...TOURNAMENT_CATALOG].find((t) => t.id === id);
+  return getAllTables().find((t) => t.id === id);
 }

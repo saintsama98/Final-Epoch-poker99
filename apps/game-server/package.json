@@ -17,6 +17,7 @@
     "@colyseus/core": "^0.16.0",
     "@colyseus/ws-transport": "^0.16.0",
     "@pixelpoker/contract": "*",
+    "@pixelpoker/db": "*",
     "@pixelpoker/ledger": "*",
     "colyseus": "^0.16.0"
   },

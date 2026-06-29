@@ -1,0 +1,17 @@
+{
+  "name": "@pixelpoker/db",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Postgres access: players, lobby catalog, hand-history index.",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "build": "tsc --noEmit" },
+  "dependencies": {
+    "pg": "^8.13.1"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.11.10"
+  }
+}

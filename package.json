@@ -20,6 +20,8 @@
     "indexer": "npm run dev --workspace services/chain-indexer",
     "devnet": "bash scripts/devnet.sh",
     "stack": "bash scripts/dev-stack.sh",
+    "beta": "bash scripts/beta-stack.sh",
+    "infra": "bash scripts/infra-up.sh",
     "test": "npm run typecheck && npm run test:engine && npm run test:contracts"
   },
   "devDependencies": {

@@ -23,9 +23,8 @@ contract PaymentVault is IPaymentVault, EIP712, AccessControl, Pausable {
 
     bytes32 public constant ADMIN_ROLE = keccak256("ADMIN_ROLE");
 
-    bytes32 private constant _VOUCHER_TYPEHASH = keccak256(
-        "WithdrawVoucher(address user,address token,uint256 amount,uint256 nonce,uint256 expiry)"
-    );
+    bytes32 private constant _VOUCHER_TYPEHASH =
+        keccak256("WithdrawVoucher(address user,address token,uint256 amount,uint256 nonce,uint256 expiry)");
 
     address private _signer;
     mapping(address => bool) private _whitelisted;
@@ -56,18 +55,13 @@ contract PaymentVault is IPaymentVault, EIP712, AccessControl, Pausable {
     }
 
     // ── Withdraw (EIP-712 voucher) ─────────────────────────────────────────────────
-    function withdraw(WithdrawVoucher calldata v, bytes calldata signature)
-        external
-        whenNotPaused
-    {
+    function withdraw(WithdrawVoucher calldata v, bytes calldata signature) external whenNotPaused {
         if (block.timestamp > v.expiry) revert VoucherExpired();
         if (_usedNonces[v.nonce]) revert NonceAlreadyUsed(v.nonce);
         if (!_whitelisted[v.token]) revert TokenNotWhitelisted(v.token);
         if (msg.sender != v.user) revert NotVoucherUser(); // relax here if you allow relayers
 
-        bytes32 structHash = keccak256(
-            abi.encode(_VOUCHER_TYPEHASH, v.user, v.token, v.amount, v.nonce, v.expiry)
-        );
+        bytes32 structHash = keccak256(abi.encode(_VOUCHER_TYPEHASH, v.user, v.token, v.amount, v.nonce, v.expiry));
         address recovered = ECDSA.recover(_hashTypedDataV4(structHash), signature);
         if (recovered != _signer) revert BadSignature();
 
@@ -89,8 +83,13 @@ contract PaymentVault is IPaymentVault, EIP712, AccessControl, Pausable {
         _signer = newSigner;
     }
 
-    function pause() external onlyRole(ADMIN_ROLE) { _pause(); }
-    function unpause() external onlyRole(ADMIN_ROLE) { _unpause(); }
+    function pause() external onlyRole(ADMIN_ROLE) {
+        _pause();
+    }
+
+    function unpause() external onlyRole(ADMIN_ROLE) {
+        _unpause();
+    }
 
     // ── Views ─────────────────────────────────────────────────────────────────────
     function whitelistedTokens(address token) external view returns (bool) {

@@ -1,7 +1,20 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { resolveLedger, chipsToUnits, unitsToChips, type Ledger } from '@pixelpoker/ledger';
 import { fromChipUnits } from '@pixelpoker/chain-interface';
-import { TABLE_CATALOG, TOURNAMENT_CATALOG, type TableConfig } from '@pixelpoker/game-server/catalog';
+import {
+  migrate,
+  seedCatalogIfEmpty,
+  loadCatalogByKind,
+  touchPlayer,
+  getPlayer,
+  recentHands,
+  getHand,
+} from '@pixelpoker/db';
+import {
+  TABLE_CATALOG,
+  TOURNAMENT_CATALOG,
+  type TableConfig,
+} from '@pixelpoker/game-server/catalog';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // API — REST surface (zero-framework, node:http). Lobby catalog + cashier
@@ -14,9 +27,32 @@ import { TABLE_CATALOG, TOURNAMENT_CATALOG, type TableConfig } from '@pixelpoker
 // ─────────────────────────────────────────────────────────────────────────────
 
 const PORT = Number(process.env.API_PORT ?? 4000);
-// Shared ledger when LEDGER_URL is set (so deposits credited by the chain-indexer and
-// buy-ins reserved by the game-server are all visible here); in-process otherwise.
 const ledger: Ledger = resolveLedger();
+
+let catalogReady = false;
+
+async function ensureCatalog(): Promise<void> {
+  if (catalogReady || !process.env.DATABASE_URL) return;
+  await migrate();
+  await seedCatalogIfEmpty(TABLE_CATALOG, TOURNAMENT_CATALOG);
+  catalogReady = true;
+}
+
+async function loadLobby(): Promise<{ cash: ReturnType<typeof lobbyView>[]; tournaments: ReturnType<typeof lobbyView>[] }> {
+  if (process.env.DATABASE_URL) {
+    await ensureCatalog();
+    const cash = await loadCatalogByKind('cash');
+    const tournaments = await loadCatalogByKind('tournament');
+    return {
+      cash: (cash as unknown as TableConfig[]).map(lobbyView),
+      tournaments: (tournaments as unknown as TableConfig[]).map(lobbyView),
+    };
+  }
+  return {
+    cash: TABLE_CATALOG.map(lobbyView),
+    tournaments: TOURNAMENT_CATALOG.map(lobbyView),
+  };
+}
 
 // Withdrawal signer is loaded lazily so the API still boots if chain env is unset.
 type SignerLike = {
@@ -90,15 +126,50 @@ const server = createServer(async (req, res) => {
     }
 
     if (req.method === 'GET' && path === '/lobby/tables') {
-      return json(res, 200, {
-        cash: TABLE_CATALOG.map(lobbyView),
-        tournaments: TOURNAMENT_CATALOG.map(lobbyView),
-      });
+      return json(res, 200, await loadLobby());
+    }
+
+    if (req.method === 'POST' && path === '/players/touch') {
+      const body = await readBody(req);
+      const wallet = String(body.walletAddress ?? '');
+      if (!wallet) return json(res, 400, { error: 'walletAddress required' });
+      if (process.env.DATABASE_URL) {
+        await ensureCatalog();
+        await touchPlayer(wallet, body.displayName ? String(body.displayName) : null);
+      }
+      return json(res, 200, { ok: true });
+    }
+
+    if (req.method === 'GET' && path === '/players/me') {
+      const wallet = url.searchParams.get('walletAddress');
+      if (!wallet) return json(res, 400, { error: 'walletAddress required' });
+      if (!process.env.DATABASE_URL) return json(res, 200, { walletAddress: wallet.toLowerCase(), displayName: null });
+      await ensureCatalog();
+      const player = await getPlayer(wallet);
+      return json(res, 200, player ?? { walletAddress: wallet.toLowerCase(), displayName: null });
+    }
+
+    if (req.method === 'GET' && path === '/hand-history') {
+      if (!process.env.DATABASE_URL) return json(res, 200, { hands: [] });
+      await ensureCatalog();
+      const limit = Math.min(100, Math.max(1, Number(url.searchParams.get('limit') ?? 20)));
+      return json(res, 200, { hands: await recentHands(limit) });
+    }
+
+    if (req.method === 'GET' && path.startsWith('/hand-history/')) {
+      const handId = decodeURIComponent(path.slice('/hand-history/'.length));
+      if (!handId) return json(res, 400, { error: 'handId required' });
+      if (!process.env.DATABASE_URL) return json(res, 404, { error: 'not found' });
+      await ensureCatalog();
+      const hand = await getHand(handId);
+      if (!hand) return json(res, 404, { error: 'not found' });
+      return json(res, 200, hand);
     }
 
     if (req.method === 'GET' && path === '/cashier/balance') {
       const playerId = url.searchParams.get('playerId');
       if (!playerId) return json(res, 400, { error: 'playerId required' });
+      if (process.env.DATABASE_URL) await touchPlayer(playerId);
       const units = await ledger.balanceOf(playerId);
       return json(res, 200, { playerId, units, chips: unitsToChips(units) });
     }
