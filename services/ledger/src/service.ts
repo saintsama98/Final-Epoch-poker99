@@ -1,12 +1,13 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
-import { InMemoryLedger, type Ledger } from './index.js';
+import type { Ledger } from './index.js';
+import { createLedgerBackend } from './ledgerFactory.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // LedgerService — wraps a single authoritative Ledger impl behind an HTTP API so that
 // every process (game-server, api, chain-indexer) shares ONE source of truth. Each method
 // of the Ledger interface maps to a POST endpoint; bigints cross the wire as decimal
-// strings. Swap the wrapped impl from InMemoryLedger → TigerBeetleLedger later with no
-// change to the wire shape (plan.md §4). Clients use RemoteLedger (./remote.ts).
+// strings. Backend: TigerBeetle when TIGERBEETLE_ADDRESS is set, else InMemoryLedger.
+// Clients use RemoteLedger (./remote.ts).
 // ─────────────────────────────────────────────────────────────────────────────
 
 async function readJson(req: IncomingMessage): Promise<Record<string, unknown>> {
@@ -82,5 +83,5 @@ const invokedDirectly =
   process.argv[1] !== undefined && import.meta.url === `file://${process.argv[1]}`;
 if (invokedDirectly) {
   const port = Number(process.env.LEDGER_PORT ?? 4100);
-  createLedgerService(new InMemoryLedger(), port);
+  void createLedgerBackend().then((ledger) => createLedgerService(ledger, port));
 }

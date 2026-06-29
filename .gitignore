@@ -9,4 +9,5 @@ contracts/out/
 contracts/cache/
 contracts/broadcast/
 infra/data/
+infra/bin/
 .env.local

@@ -8,6 +8,8 @@
   "types": "./src/index.ts",
   "exports": { ".": "./src/index.ts" },
   "scripts": { "dev": "tsx watch src/service.ts", "start": "tsx src/service.ts", "build": "tsc --noEmit" },
-  "dependencies": {},
+  "dependencies": {
+    "tigerbeetle-node": "0.16.30"
+  },
   "devDependencies": { "tsx": "^4.19.0" }
 }
